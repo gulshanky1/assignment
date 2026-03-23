@@ -18,11 +18,12 @@ import { Product } from "@/types/product-types";
 
 interface FilterControlsProps {
   initialProducts: Product[];
+  searchCategory?: string | null;
   onProductsChange: React.Dispatch<React.SetStateAction<Product[]>>;
 }
 
 
-export default function FilterControls({ initialProducts, onProductsChange }: FilterControlsProps) {
+export default function FilterControls({ initialProducts, searchCategory, onProductsChange }: FilterControlsProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("default");
   
@@ -32,8 +33,21 @@ export default function FilterControls({ initialProducts, onProductsChange }: Fi
     return unique.sort();
   }, [initialProducts]);
 
+  // Reset selected category when search category changes
   useEffect(() => {
-    let result = [...initialProducts];
+    setSelectedCategory("all");
+  }, [searchCategory]);
+
+  useEffect(() => {
+    // If searchCategory is set, use it as the base products
+    let baseProducts = initialProducts;
+    if (searchCategory) {
+      baseProducts = initialProducts.filter(
+        (product) => product.category.toLowerCase() === searchCategory.toLowerCase()
+      );
+    }
+
+    let result = [...baseProducts];
 
     if (selectedCategory !== "all") {
       result = result.filter((product) => product.category === selectedCategory);
@@ -60,7 +74,7 @@ export default function FilterControls({ initialProducts, onProductsChange }: Fi
     }
 
     onProductsChange(result);
-  }, [initialProducts, selectedCategory, sortBy]);
+  }, [initialProducts, selectedCategory, sortBy, searchCategory]);
   return (
     <div className="bg-white  w-full p-3 mb-4">
       
